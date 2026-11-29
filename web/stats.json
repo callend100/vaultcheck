@@ -1,11 +1,12 @@
 {
-  "updated_at": "2026-11-29T16:09:46.179Z",
+  "updated_at": "2026-11-29T16:11:40.359Z",
   "contract": "vault",
   "unique_dids": 2,
   "profiles_stored": 5,
   "eligibility_checks": 12,
   "eligible_results": 6,
   "profiles_deleted": 0,
-  "credits_consumed": "0",
+  "credits_consumed": "4392.07883",
+  "tenant_balance": "15607.92117",
   "note": "Aggregates only. Individual DIDs and profile data are never published."
 }

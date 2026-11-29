@@ -112,10 +112,15 @@ async function connect() {
     setStatus("connectStatus", "Handshaking with TEE node…");
     await t3n.handshake();
     const did = await t3n.authenticate(createEthAuthInput(address));
-    const tenant = new TenantClient({ t3n, baseUrl: getNodeUrl(), tenantDid: did.value });
-    try { await tenant.tenant.claim(); } catch { /* already admitted */ }
     const balance = formatTokens((await t3n.getBalance()).available);
-    setStatus("connectStatus", `Connected.\nDID: ${did.value}\nBalance: ${balance} test credits`);
+    let msg = `Connected.\nDID: ${did.value}\nBalance: ${balance} test credits`;
+    if (Number(balance) <= 0) {
+      msg += "\n\nYour DID needs test credits before it can store or check. " +
+        "The VaultCheck org funds demo visitors — share your DID in the " +
+        "Terminal 3 developer Telegram (t.me/terminal3developer) thread for this demo, " +
+        "then reload this page. Your key is saved in this browser, so your DID stays the same.";
+    }
+    setStatus("connectStatus", msg);
     $("storeBtn").disabled = false;
   } catch (err) {
     console.error(err);

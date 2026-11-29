@@ -61,17 +61,20 @@ const uniqueDids = new Set(
 );
 const eligible = checks.filter((e) => e.custom?.all_passed === "true").length;
 
+// getUsage().entries is empty on this cluster (charges settle off-log), so
+// consumption is derived from the balance: initial claim grant minus current
+// available. INITIAL_CREDITS_BASE = 20,000 tokens * 1e9 base units; update
+// this constant if the tenant receives a top-up. (1 token = 1e6 base units,
+// verified against getBalance: 15,607,921,170 base -> "15607.92117".)
+const INITIAL_CREDITS_BASE = 20_000_000_000;
 let creditsConsumed = "0";
+let tenantBalance = "0";
 try {
-  const usage = (await t3n.getUsage({ limit: 100 } as never)) as {
-    entries?: { amount?: number; direction?: string }[];
-  };
-  const spent = (usage.entries ?? [])
-    .filter((u) => u.direction === "out" || u.direction === "debit")
-    .reduce((sum, u) => sum + (u.amount ?? 0), 0);
-  creditsConsumed = formatTokens(spent);
+  const balance = await t3n.getBalance();
+  tenantBalance = formatTokens(balance.available);
+  creditsConsumed = formatTokens(Math.max(0, INITIAL_CREDITS_BASE - balance.available));
 } catch (err) {
-  console.log("usage read failed:", String((err as Error).message).slice(0, 160));
+  console.log("balance read failed:", String((err as Error).message).slice(0, 160));
 }
 
 const stats = {
@@ -83,6 +86,7 @@ const stats = {
   eligible_results: eligible,
   profiles_deleted: forgets.length,
   credits_consumed: creditsConsumed,
+  tenant_balance: tenantBalance,
   note: "Aggregates only. Individual DIDs and profile data are never published.",
 };
 
