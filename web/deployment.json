@@ -1,0 +1,8 @@
+{
+  "tenantDid": "did:t3n:e634322c6f666fa8a7f399a288057e3aff250b5b",
+  "contractName": "z:e634322c6f666fa8a7f399a288057e3aff250b5b:vault",
+  "contractVersion": "0.2.0",
+  "orgDid": "did:t3n:f72a9c0be4ad97156c386f2fd32b0891801a3e71",
+  "agentDid": "did:t3n:cd839e166086704e7877358dd529ff6fc864261a",
+  "updated_at": "2026-11-29T16:05:51.122Z"
+}

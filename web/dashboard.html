@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VaultCheck — Public Traction Dashboard</title>
+<style>
+  :root { --bg:#0b0f14; --card:#121a23; --line:#22303f; --text:#e6eef6; --muted:#8fa6bb; --accent:#3ddc97; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 1.8rem; margin: 0 0 6px; }
+  .tag { color: var(--muted); margin: 0 0 24px; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+  .num { font-size: 2rem; font-weight: 800; color: var(--accent); }
+  .label { color: var(--muted); font-size: .85rem; margin-top: 4px; }
+  .small { font-size:.82rem; color:var(--muted); }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>VaultCheck — Traction Dashboard</h1>
+  <p class="tag">Live aggregates from the Terminal 3 testnet. Every visitor is a unique DID consuming real test credits in the TEE. Individual DIDs and profile data are never published.</p>
+  <div class="grid" id="statsGrid">
+    <div class="card"><div class="num" id="s_dids">–</div><div class="label">Unique DIDs</div></div>
+    <div class="card"><div class="num" id="s_checks">–</div><div class="label">Eligibility checks</div></div>
+    <div class="card"><div class="num" id="s_stores">–</div><div class="label">Profiles stored in vault</div></div>
+    <div class="card"><div class="num" id="s_eligible">–</div><div class="label">Eligible results</div></div>
+    <div class="card"><div class="num" id="s_credits">–</div><div class="label">Credits consumed</div></div>
+    <div class="card"><div class="num" id="s_deleted">–</div><div class="label">Profiles deleted (forget)</div></div>
+  </div>
+  <p class="small" id="updated">Loading…</p>
+  <p class="small"><a href="index.html">← Back to the demo</a> · Contract: <span id="contractName">deploying…</span></p>
+</div>
+<script>
+async function load() {
+  try {
+    const s = await (await fetch("stats.json", { cache: "no-store" })).json();
+    document.getElementById("s_dids").textContent = s.unique_dids ?? 0;
+    document.getElementById("s_checks").textContent = s.eligibility_checks ?? 0;
+    document.getElementById("s_stores").textContent = s.profiles_stored ?? 0;
+    document.getElementById("s_eligible").textContent = s.eligible_results ?? 0;
+    document.getElementById("s_credits").textContent = s.credits_consumed ?? "0";
+    document.getElementById("s_deleted").textContent = s.profiles_deleted ?? 0;
+    document.getElementById("updated").textContent = "Last updated: " + (s.updated_at ?? "—") + (s.note ? " · " + s.note : "");
+  } catch (e) {
+    document.getElementById("updated").textContent = "Stats not available yet — the demo is being deployed.";
+  }
+  try {
+    const d = await (await fetch("deployment.json")).json();
+    if (d.contractName) document.getElementById("contractName").textContent = d.contractName;
+  } catch {}
+}
+load();
+</script>
+</body>
+</html>
